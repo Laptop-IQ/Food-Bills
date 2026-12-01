@@ -36,14 +36,44 @@ export const getNextBillNo = (lastSerial) => {
   return { billNo: `FR65/2627/${String(next).padStart(6, "0")}`, serial: next };
 };
 
+const ORDER_ID_PREFIX = "czh83eZ55qY0FK";
+const ORDER_ID_SUFFIX_LENGTH = 4;
+
 export const generateOrderId = () => {
-  const prefix = "czh83eZ55qY0FK";
+  const prefix = ORDER_ID_PREFIX;
   const chars =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   let suffix = "";
-  for (let i = 0; i < 4; i++)
+  for (let i = 0; i < ORDER_ID_SUFFIX_LENGTH; i++)
     suffix += chars.charAt(Math.floor(Math.random() * chars.length));
   return prefix + suffix;
+};
+
+/* ------------------------------------------------------------------
+   Template helpers: a bill started from a template keeps the template's
+   own Bill No / Order Id style instead of the app defaults.
+------------------------------------------------------------------- */
+
+// "ORD-62370" -> "ORD-62371", "FR65/2627/003019" -> "FR65/2627/003020".
+// Keeps the prefix, zero padding and any trailing text. No digits -> unchanged.
+export const nextBillNoInStyle = (billNo) => {
+  const value = String(billNo ?? "").trim();
+  const match = value.match(/^(.*?)(\d+)(\D*)$/);
+  if (!match) return value;
+  const [, prefix, digits, suffix] = match;
+  const next = String(BigInt(digits) + 1n).padStart(digits.length, "0");
+  return `${prefix}${next}${suffix}`;
+};
+
+// Empty stays empty (template has no Order Id). An id in the app's generated
+// format gets a fresh random suffix; any custom id is kept exactly as saved.
+export const orderIdInStyle = (orderId) => {
+  const value = String(orderId ?? "").trim();
+  if (!value) return "";
+  const isGenerated =
+    value.startsWith(ORDER_ID_PREFIX) &&
+    value.length === ORDER_ID_PREFIX.length + ORDER_ID_SUFFIX_LENGTH;
+  return isGenerated ? generateOrderId() : value;
 };
 
 export const convertAmountToWords = (amount) => {

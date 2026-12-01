@@ -17,6 +17,8 @@ import {
   getCurrentDateTime,
   getNextBillNo,
   generateOrderId,
+  nextBillNoInStyle,
+  orderIdInStyle,
 } from "../utils/utils";
 
 import { getThemeClasses } from "../layout/theme";
@@ -514,9 +516,6 @@ export default function ThermalBill() {
   }, [showToast]);
 
   const handleLoadTemplate = useCallback((template) => {
-    const { billNo, serial } = getNextBillNo(lastSerial);
-
-    setLastSerial(serial);
     setTemplateEditingId(template.id);
     setTemplateName(template.name || "");
     setEditingId(null);
@@ -524,8 +523,8 @@ export default function ThermalBill() {
       ...restaurantDefaults,
       ...(template.bill || {}),
       date: getCurrentDateTime(),
-      billNo,
-      orderId: generateOrderId(),
+      billNo: nextBillNoInStyle(template.bill?.billNo),
+      orderId: orderIdInStyle(template.bill?.orderId),
       paid: false,
     });
     setItems(template.items?.length ? template.items.map((item, index) => ({ ...item, id: item.id || `${Date.now()}-${index}` })) : defaultItems);
@@ -538,7 +537,7 @@ export default function ThermalBill() {
     setStorageStatus("");
     setTemplateManagerOpen(false);
     setView(VIEW.EDITOR);
-  }, [lastSerial, showToast]);
+  }, []);
 
   /* ─────────────────────────────────────────────
      Font controls
