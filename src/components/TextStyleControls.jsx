@@ -1,5 +1,5 @@
 import React from "react";
-import { TEXT_STYLE_FIELDS } from "../layout/textStyles";
+import { TEXT_STYLE_FIELDS, getDefaultFontSize } from "../layout/textStyles";
 
 const MIN_SIZE = 7;
 const MAX_SIZE = 32;
@@ -55,7 +55,8 @@ export default function TextStyleControls({
   baseFontSize = 12,
 }) {
   const selected = textStyles?.[selectedField] || {};
-  const effectiveSize = selected.fontSize ?? baseFontSize;
+  const effectiveSize =
+    selected.fontSize ?? getDefaultFontSize(selectedField, baseFontSize);
 
   const update = (key, value) => onStyleChange(selectedField, key, value);
 
@@ -88,7 +89,7 @@ export default function TextStyleControls({
           value={effectiveSize}
           min={MIN_SIZE}
           max={MAX_SIZE}
-          onChange={(value) => update("fontSize", Math.max(MIN_SIZE, Math.min(MAX_SIZE, value || baseFontSize)))}
+          onChange={(value) => update("fontSize", Math.max(MIN_SIZE, Math.min(MAX_SIZE, value || effectiveSize)))}
         />
 
         <div>

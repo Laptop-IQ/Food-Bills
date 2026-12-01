@@ -16,7 +16,6 @@ export const restaurantDefaults = {
 export const defaultItems = [
   { id: 1, name: "Sagar Special Yellow Dal Tadka", qty: 1, rate: 250 },
   { id: 2, name: "Roti", qty: 5, rate: 30 },
-  { id: 3, name: "Mineral Water", qty: 1, rate: 29.6 },
 ];
 
 export const FONT_SIZE_DEFAULT = 12;

@@ -108,3 +108,38 @@ export function normalizeTextStyles(input) {
 
   return defaults;
 }
+
+// Built-in size of each field as a multiple of the receipt's base font size.
+// Must match the scales used in components/BillReceipt.jsx so the Font Size
+// control shows the size that is really printed (not just the base size).
+export const FONT_SCALE = {
+  title: 1.8,
+  branch: 1.17,
+  franchise: 1,
+  address1: 0.85,
+  address2: 0.85,
+  city: 0.85,
+  phone: 1,
+  email: 1,
+  gst: 1,
+  date: 1,
+  dine: 1.5,
+  billNo: 1.5,
+  orderId: 1.33,
+  tableUser: 1.25,
+  itemsHeader: 1.05,
+  itemRow: 1,
+  subtotal: 1,
+  cgst: 1,
+  sgst: 1,
+  grandTotal: 1.67,
+  roundedAmount: 1,
+  footer: 1,
+  poweredBy: 1,
+};
+
+export function getDefaultFontSize(fieldId, base = 12) {
+  const b = Number(base) || 12;
+  if (fieldId === "amountWords") return Math.max(b - 1, 7);
+  return Math.round(b * (FONT_SCALE[fieldId] ?? 1) * 10) / 10;
+}
